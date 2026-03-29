@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Cancer Detection using CNN
 
 Deep Learning system to classify medical images as Cancerous or Non-Cancerous.
@@ -29,3 +30,7 @@ Deep Learning system to classify medical images as Cancerous or Non-Cancerous.
 
 5. Use UI:
    Open `ui/index.html` in your browser.
+=======
+# Cancer-Detection
+ml project
+>>>>>>> ea290bafa78e708779ff0fc42102c716376856e3
