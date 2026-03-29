@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancer Detection AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Cancer Detection AI</h1>
+        <p>Upload a medical image (X-Ray, CT, etc.) for analysis.</p>
+
+        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+        <br>
+        <img id="preview" src="" alt="Image Preview" style="display:none; max-width: 300px; margin-top: 20px;">
+        <br>
+        <button onclick="predict()">Analyze Image</button>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function previewImage() {
+            var file = document.getElementById('imageInput').files[0];
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('preview').src = e.target.result;
+                document.getElementById('preview').style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+
+        async function predict() {
+            var input = document.getElementById('imageInput');
+            if (!input.files[0]) {
+                alert("Please upload an image first.");
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("file", input.files[0]);
+
+            var resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'none';
+            resultDiv.className = 'result';
+            resultDiv.innerText = 'Analyzing...';
+            resultDiv.style.display = 'block';
+
+            try {
+                let response = await fetch("http://127.0.0.1:8000/predict", {
+                    method: "POST",
+                    body: formData
+                });
+
+                let data = await response.json();
+
+                if (data.error) {
+                    resultDiv.innerText = "Error: " + data.error;
+                    resultDiv.className = 'result';
+                    return;
+                }
+
+                resultDiv.innerText = `Prediction: ${data.label} (${data.confidence}%)`;
+                resultDiv.className = 'result';
+
+                if (data.label === "Cancer") {
+                    resultDiv.classList.add("cancer");
+                } else {
+                    resultDiv.classList.add("safe");
+                }
+            } catch (err) {
+                console.error(err);
+                resultDiv.innerText = "Error connecting to API";
+            }
+        }
+    </script>
+</body>
+
+</html>
